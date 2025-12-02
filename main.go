@@ -114,12 +114,17 @@ func run(window *app.Window, statusPath string) error {
 
 			if !errors.Is(err, os.ErrNotExist) {
 				err = json.Unmarshal(data, status)
+
 				if err != nil {
 					log.Fatal(err)
 					os.Exit(1)
 				}
 
-				state = string(status.State)
+				if status.PausePoint != nil {
+					state = "paused"
+				} else {
+					state = string(status.State)
+				}
 			} else {
 				state = initState
 			}
