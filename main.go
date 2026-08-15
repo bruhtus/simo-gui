@@ -71,16 +71,20 @@ func main() {
 	app.Main()
 }
 
-func run(window *app.Window, statusPath string) error {
+func run(
+	window *app.Window,
+	statusPath string,
+) error {
 	var (
 		ops   op.Ops
 		theme = material.NewTheme()
 	)
 
 	var (
-		initState = "not started"
-		state     = initState
-		status    = new(Status)
+		initState    = "not started"
+		state        = initState
+		currentTimer = ""
+		status       = new(Status)
 	)
 
 	for {
@@ -98,17 +102,26 @@ func run(window *app.Window, statusPath string) error {
 				strings.ToUpper(state),
 			)
 
+			timer := material.H3(
+				theme,
+				currentTimer,
+			)
+
 			titleColor := color.NRGBA{
-				R: 0,
+				R: 139,
 				G: 0,
 				B: 0,
 				A: 255,
 			}
 
 			title.Color = titleColor
-			title.Alignment = text.Middle
+			title.Alignment = text.Start
+
+			timer.Color = titleColor
+			timer.Alignment = text.End
 
 			title.Layout(gtx)
+			timer.Layout(gtx)
 
 			data, err := os.ReadFile(statusPath)
 
@@ -122,11 +135,22 @@ func run(window *app.Window, statusPath string) error {
 
 				if status.PausePoint != nil {
 					state = "paused"
+
+					parsedDuration, err := time.ParseDuration(*status.PausePoint)
+					if err != nil {
+						fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+						os.Exit(1)
+					}
+
+					currentTimer = remainingDuration(parsedDuration)
+
 				} else {
 					state = string(status.State)
+					currentTimer = timerStatus(status.EndTime)
 				}
 			} else {
 				state = initState
+				currentTimer = ""
 			}
 
 			// Reference:
@@ -136,4 +160,36 @@ func run(window *app.Window, statusPath string) error {
 			e.Frame(gtx.Ops)
 		}
 	}
+}
+
+func timerStatus(
+	endTime time.Time,
+) string {
+	remainingTime := time.
+		Until(endTime).
+		Round(time.Second)
+
+	if remainingTime.Seconds() <= 0 {
+		return "00:00"
+	}
+
+	timer := remainingDuration(remainingTime)
+
+	return timer
+}
+
+func remainingDuration(
+	remaining time.Duration,
+) string {
+	minutes := remaining / time.Minute
+	remaining -= minutes * time.Minute
+	seconds := remaining / time.Second
+
+	remainingString := fmt.Sprintf(
+		"%02d:%02d",
+		minutes,
+		seconds,
+	)
+
+	return remainingString
 }
