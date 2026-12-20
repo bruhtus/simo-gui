@@ -111,11 +111,7 @@ func run(
 				currentTimer,
 			)
 
-			title.Alignment = text.Start
 			timer.Alignment = text.End
-
-			title.Layout(gtx)
-			timer.Layout(gtx)
 
 			data, err := os.ReadFile(statusPath)
 
@@ -137,15 +133,21 @@ func run(
 					}
 
 					currentTimer = remainingDuration(parsedDuration)
+					title.Alignment = text.Start
 
 				} else {
 					state = string(status.State)
 					currentTimer = timerStatus(status.EndTime)
+					title.Alignment = text.Start
 				}
 			} else {
 				state = initState
 				currentTimer = ""
+				title.Alignment = text.Middle
 			}
+
+			title.Layout(gtx)
+			timer.Layout(gtx)
 
 			// Reference:
 			// https://jonegil.github.io/gui-with-gio/egg_timer/11_improved_animation.html
