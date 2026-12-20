@@ -87,6 +87,13 @@ func run(
 		status       = new(Status)
 	)
 
+	titleColor := color.NRGBA{
+		R: 139,
+		G: 0,
+		B: 0,
+		A: 255,
+	}
+
 	for {
 		switch e := window.Event().(type) {
 		case app.DestroyEvent:
@@ -107,12 +114,6 @@ func run(
 				currentTimer,
 			)
 
-			titleColor := color.NRGBA{
-				R: 139,
-				G: 0,
-				B: 0,
-				A: 255,
-			}
 
 			title.Color = titleColor
 			title.Alignment = text.Start
