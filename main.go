@@ -78,6 +78,8 @@ func run(
 	var (
 		ops   op.Ops
 		theme = material.NewTheme()
+
+		redColor = color.NRGBA{R: 139, G: 0, B: 0, A: 255}
 	)
 
 	var (
@@ -87,12 +89,7 @@ func run(
 		status       = new(Status)
 	)
 
-	titleColor := color.NRGBA{
-		R: 139,
-		G: 0,
-		B: 0,
-		A: 255,
-	}
+	theme.Fg = redColor
 
 	for {
 		switch e := window.Event().(type) {
@@ -114,11 +111,7 @@ func run(
 				currentTimer,
 			)
 
-
-			title.Color = titleColor
 			title.Alignment = text.Start
-
-			timer.Color = titleColor
 			timer.Alignment = text.End
 
 			title.Layout(gtx)
