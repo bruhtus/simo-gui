@@ -12,6 +12,7 @@ import (
 
 	"gioui.org/app"
 	"gioui.org/op"
+	"gioui.org/op/paint"
 	"gioui.org/text"
 	"gioui.org/unit"
 	"gioui.org/widget/material"
@@ -79,7 +80,8 @@ func run(
 		ops   op.Ops
 		theme = material.NewTheme()
 
-		redColor = color.NRGBA{R: 139, G: 0, B: 0, A: 255}
+		whiteColor = color.NRGBA{R: 255, G: 255, B: 255, A: 255}
+		blackColor = color.NRGBA{R: 0, G: 0, B: 0, A: 255}
 	)
 
 	var (
@@ -89,7 +91,7 @@ func run(
 		status       = new(Status)
 	)
 
-	theme.Fg = redColor
+	theme.Fg = whiteColor
 
 	for {
 		switch e := window.Event().(type) {
@@ -99,6 +101,10 @@ func run(
 		case app.FrameEvent:
 			// For managing the rendering state.
 			gtx := app.NewContext(&ops, e)
+
+			// Reference:
+			// https://gioui.org/doc/architecture/drawing
+			paint.Fill(&ops, blackColor)
 
 			// Define label.
 			title := material.H3(
